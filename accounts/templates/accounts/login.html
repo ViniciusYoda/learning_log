@@ -1,0 +1,25 @@
+{% extends "learning_logs/base.html" %}
+
+{% block title %}Entrar | Learning Log{% endblock title %}
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-sm-10 col-md-7 col-lg-5 col-xl-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4 p-md-5">
+          <h1 class="h3 mb-4">Boas-vindas</h1>
+          <form method="post">
+            {% csrf_token %}
+            {% include "learning_logs/form_fields.html" with form=form %}
+            {% if next %}
+              <input type="hidden" name="next" value="{{ next }}">
+            {% endif %}
+            <button class="btn btn-primary w-100" type="submit">Entrar</button>
+          </form>
+          <p class="text-center text-body-secondary mt-4 mb-0">
+            Ainda não tem conta? <a href="{% url 'accounts:register' %}">Criar conta</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock content %}

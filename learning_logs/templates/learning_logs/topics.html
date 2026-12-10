@@ -1,0 +1,28 @@
+{% extends "learning_logs/base.html" %}
+
+{% block title %}Meus tópicos | Learning Log{% endblock title %}
+{% block content %}
+  <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+    <div>
+      <h1 class="h2 mb-1">Meus tópicos</h1>
+      <p class="text-body-secondary mb-0">Acompanhe seus assuntos de estudo.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'new_topic' %}">Adicionar tópico</a>
+  </div>
+  <ul class="list-group shadow-sm">
+    {% for topic in topics %}
+      <li class="list-group-item list-group-item-action">
+        <a class="d-flex justify-content-between align-items-center text-decoration-none link-body-emphasis py-2"
+           href="{% url 'topic' topic.id %}">
+          <span>{{ topic.text }}</span>
+          <span class="text-body-secondary" aria-hidden="true">&rarr;</span>
+        </a>
+      </li>
+    {% empty %}
+      <li class="list-group-item text-center text-body-secondary py-5">
+        <p class="mb-2">Você ainda não criou nenhum tópico.</p>
+        <a href="{% url 'new_topic' %}">Crie seu primeiro tópico</a>
+      </li>
+    {% endfor %}
+  </ul>
+{% endblock content %}

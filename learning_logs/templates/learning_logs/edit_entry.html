@@ -1,0 +1,20 @@
+{% extends "learning_logs/base.html" %}
+
+{% block title %}Editar anotação | Learning Log{% endblock title %}
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-7">
+      <p class="mb-3"><a class="link-secondary text-decoration-none" href="{% url 'topic' topic.id %}">&larr; Voltar para {{ topic.text }}</a></p>
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4 p-md-5">
+          <h1 class="h3 mb-4">Editar anotação</h1>
+          <form method="post">
+            {% csrf_token %}
+            {% include "learning_logs/form_fields.html" with form=form %}
+            <button class="btn btn-primary" type="submit">Salvar alterações</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock content %}

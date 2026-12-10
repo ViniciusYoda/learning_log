@@ -1,12 +1,31 @@
+import os
+import secrets
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = 'django-insecure-f&g_dg#mc=o++6ycxf8$1qo2!(xw$z22wl2hetfzai_u!&3bqy'
+DEBUG = os.environ.get("DJANGO_DEBUG", "true").lower() in {"1", "true", "yes"}
 
-DEBUG = True
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured(
+            "Configure DJANGO_SECRET_KEY quando DEBUG estiver desativado."
+        )
+    SECRET_KEY = secrets.token_urlsafe(50)
 
-ALLOWED_HOSTS = []
+configured_hosts = os.environ.get("DJANGO_ALLOWED_HOSTS")
+if not DEBUG and not configured_hosts:
+    raise ImproperlyConfigured(
+        "Configure DJANGO_ALLOWED_HOSTS quando DEBUG estiver desativado."
+    )
+ALLOWED_HOSTS = (
+    [host.strip() for host in configured_hosts.split(",") if host.strip()]
+    if configured_hosts
+    else ["localhost", "127.0.0.1"]
+)
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -16,6 +35,9 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'learning_logs',
+    'accounts',
+    'rest_framework',
+    'rest_framework.authtoken',
 ]
 
 MIDDLEWARE = [
@@ -71,8 +93,31 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+LOGIN_REDIRECT_URL = 'index'
+LOGIN_URL = 'accounts:login'
 
-LANGUAGE_CODE = 'en-us'
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SECURE = not DEBUG
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_SSL_REDIRECT = not DEBUG
+SECURE_HSTS_SECONDS = 31536000 if not DEBUG else 0
+X_FRAME_OPTIONS = "DENY"
+
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.TokenAuthentication",
+        "rest_framework.authentication.SessionAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
+}
+
+
+LANGUAGE_CODE = 'pt-br'
 
 TIME_ZONE = 'UTC'
 

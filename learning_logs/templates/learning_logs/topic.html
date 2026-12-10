@@ -1,0 +1,39 @@
+{% extends "learning_logs/base.html" %}
+
+{% block title %}{{ topic.text }} | Learning Log{% endblock title %}
+{% block content %}
+  <p class="mb-3"><a class="link-secondary text-decoration-none" href="{% url 'topics' %}">&larr; Todos os tópicos</a></p>
+  <h1 class="h2 mb-4">{{ topic.text }}</h1>
+
+  <div class="row g-4">
+    <section class="col-lg-5" aria-labelledby="add-entry-heading">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <h2 class="h5 card-title mb-3" id="add-entry-heading">Adicionar anotação</h2>
+          <form method="post">
+            {% csrf_token %}
+            {% include "learning_logs/form_fields.html" with form=form %}
+            <button class="btn btn-primary" type="submit">Salvar anotação</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="col-lg-7" aria-labelledby="entries-heading">
+      <h2 class="h5 mb-3" id="entries-heading">Anotações <span class="badge text-bg-secondary">{{ entries|length }}</span></h2>
+      {% for entry in entries %}
+        <article class="card border-0 shadow-sm mb-3">
+          <div class="card-body">
+            <p class="small text-body-secondary mb-2">{{ entry.date_added|date:"d/m/Y H:i" }}</p>
+            <div class="card-text">{{ entry.text|linebreaks }}</div>
+            <a class="btn btn-sm btn-outline-primary mt-2" href="{% url 'edit_entry' topic.id entry.id %}">Editar anotação</a>
+          </div>
+        </article>
+      {% empty %}
+        <div class="alert alert-light border text-body-secondary" role="status">
+          Este tópico ainda não tem anotações.
+        </div>
+      {% endfor %}
+    </section>
+  </div>
+{% endblock content %}
